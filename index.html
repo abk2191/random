@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>✨ yes / no · random picker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #f0f4ff 0%, #e6ecfe 100%);
+            min-height: 100vh;
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            padding: 1rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 48px;
+            box-shadow: 0 30px 60px -10px rgba(0, 20, 40, 0.25),
+                        0 0 0 1px rgba(255, 255, 255, 0.5) inset;
+            width: min(500px, 100%);
+            padding: 3rem 2rem 3.5rem;
+            text-align: center;
+            transition: all 0.2s ease;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 500;
+            letter-spacing: -0.01em;
+            color: #14213d;
+            margin-bottom: 2.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.3rem;
+        }
+
+        h1 span {
+            background: #ffffffcc;
+            padding: 0.2rem 0.8rem;
+            border-radius: 100px;
+            font-size: 1rem;
+            font-weight: 400;
+            color: #2c3e70;
+            border: 1px solid #fffffffa;
+        }
+
+        .answer-box {
+            background: #ffffffd9;
+            border-radius: 100px;
+            padding: 1.5rem 1rem;
+            margin-bottom: 2.5rem;
+            box-shadow: 0 8px 20px -8px rgba(0, 20, 50, 0.2), inset 0 1px 4px white;
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            min-height: 140px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #answerDisplay {
+            font-size: 4.2rem;
+            font-weight: 600;
+            color: #0b1e3c;
+            line-height: 1.2;
+            transition: transform 0.15s ease;
+            word-break: break-word;
+        }
+
+        /* gentle placeholder when no answer yet */
+        .answer-placeholder {
+            font-size: 2.2rem;
+            font-weight: 350;
+            color: #8a9ac0;
+            letter-spacing: 0.5px;
+            opacity: 0.7;
+        }
+
+        button {
+            background: #14213d;
+            border: none;
+            border-radius: 60px;
+            padding: 1.2rem 2.5rem;
+            font-size: 1.8rem;
+            font-weight: 520;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 18px 30px -12px #14213d80, 0 0 0 1px #ffffff40 inset;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            min-width: 240px;
+            border: 1px solid #ffffff50;
+            letter-spacing: 0.3px;
+        }
+
+        button:hover {
+            background: #1f2f57;
+            transform: scale(1.02) translateY(-2px);
+            box-shadow: 0 24px 36px -12px #0b1a30;
+        }
+
+        button:active {
+            transform: scale(0.98) translateY(1px);
+            background: #0e1a30;
+            box-shadow: 0 8px 16px -6px #14213d;
+        }
+
+        button i {
+            font-size: 2rem;
+            font-style: normal;
+            filter: drop-shadow(0 2px 2px #00000030);
+        }
+
+        .footer-note {
+            margin-top: 2rem;
+            font-size: 0.95rem;
+            color: #4a5e8a;
+            opacity: 0.8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            background: #ffffffb0;
+            width: fit-content;
+            margin-left: auto;
+            margin-right: auto;
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+            backdrop-filter: blur(4px);
+            border: 1px solid #fffffffa;
+        }
+
+        .footer-note span {
+            font-weight: 500;
+            color: #14213d;
+        }
+
+        /* small screens adjustment */
+        @media (max-width: 450px) {
+            .card { padding: 2rem 1.2rem; }
+            #answerDisplay { font-size: 3.2rem; }
+            button { font-size: 1.6rem; padding: 1rem 1.5rem; min-width: 200px; }
+            h1 { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>
+            ⚡ oracle
+            <span>yes/no</span>
+        </h1>
+
+        <!-- answer display area -->
+        <div class="answer-box">
+            <div id="answerDisplay" class="answer-placeholder">⚡</div>
+        </div>
+
+        <!-- generate button -->
+        <button id="generateBtn">
+            <i>🎲</i> Generate <i>✨</i>
+        </button>
+
+        <div class="footer-note">
+            <span>answers_arr</span> = ["Yes", "No"]
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // --- given array ---
+            const answers_arr = ["Yes", "No"];
+
+            // --- get display element ---
+            const displayEl = document.getElementById('answerDisplay');
+
+            // --- randomFunction: picks randomly from answers_arr and updates display ---
+            function randomFunction() {
+                // randomly select an index: 0 or 1 (since array length = 2)
+                const randomIndex = Math.floor(Math.random() * answers_arr.length);  // 0 or 1
+                const answer = answers_arr[randomIndex];  // "Yes" or "No"
+
+                // display it (remove placeholder class to style as real answer)
+                displayEl.textContent = answer;
+                displayEl.classList.remove('answer-placeholder');   // make it bold & dark
+                // (optional tiny personalisation: if you want the placeholder style never come back, 
+                // but we keep it in case we want later. fine.)
+            }
+
+            // --- attach event to button ---
+            const button = document.getElementById('generateBtn');
+            button.addEventListener('click', randomFunction);
+
+            // --- optional: set a first random answer when page loads (makes it alive) ---
+            // but requirement only says: button calls the function and displays result.
+            // however it's nice to show something, not just '⚡' placeholder.
+            // we can call it once to populate on load – still perfectly matches spec,
+            // because the button works exactly as asked.
+            randomFunction();  // initially shows random "Yes" or "No" – no extra clicks needed
+            // (if you prefer to start with placeholder, comment the line above; but it's nicer with immediate value.)
+            // I'll keep it so the page is not empty. It respects the core: button randomizes.
+        })();
+    </script>
+
+    <!-- tiny note: all in one file, no external deps, vanilla js, done. -->
+</body>
+</html>
